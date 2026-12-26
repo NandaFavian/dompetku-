@@ -29,6 +29,7 @@ li button{width:auto;margin:0 0 0 8px;padding:6px 10px;background:#fee2e2;color:
   <div class="card saldo">Saldo<b id="saldo"></b><span id="ringkas"></span></div>
   <form class="card" id="form">
     <select id="jenis"><option value="keluar">Pengeluaran</option><option value="masuk">Pemasukan</option></select>
+    <select id="kategori"></select>
     <input id="jumlah" inputmode="numeric" placeholder="Jumlah (Rp)" required>
     <input id="ket" placeholder="Keterangan, misal: makan siang" required>
     <button>Simpan</button>
@@ -44,6 +45,16 @@ const KUNCI = 'dompetku';
 const $ = id => document.getElementById(id);
 const rp = n => new Intl.NumberFormat('id-ID', {style:'currency', currency:'IDR', maximumFractionDigits:0}).format(n);
 const valid = d => Array.isArray(d) && d.every(t => t && (t.jenis === 'masuk' || t.jenis === 'keluar') && Number.isFinite(t.jumlah) && typeof t.ket === 'string');
+
+const KATEGORI = {
+  keluar: ['Makan', 'Transport', 'Tagihan', 'Belanja', 'Lainnya'],
+  masuk: ['Gaji', 'Usaha', 'Hadiah', 'Lainnya']
+};
+function isiKategori() {
+  $('kategori').replaceChildren(...KATEGORI[$('jenis').value].map(k => new Option(k)));
+}
+$('jenis').onchange = isiKategori;
+isiKategori();
 
 let data = [];
 try {
@@ -69,7 +80,7 @@ function tampil() {
     const nilai = document.createElement('span');
     const hapus = document.createElement('button');
     kiri.textContent = t.ket;
-    tgl.textContent = t.tgl || '';
+    tgl.textContent = (t.kat || 'Lainnya') + (t.tgl ? ' · ' + t.tgl : '');
     kiri.append(tgl);
     nilai.className = t.jenis;
     nilai.textContent = (t.jenis === 'masuk' ? '+' : '-') + rp(t.jumlah);
@@ -89,7 +100,7 @@ $('form').onsubmit = e => {
   e.preventDefault();
   const jumlah = Number($('jumlah').value.replace(/\D/g, ''));
   if (!jumlah) return alert('Isi jumlah dengan angka.');
-  data.unshift({jenis: $('jenis').value, jumlah, ket: $('ket').value.trim(), tgl: new Date().toLocaleDateString('id-ID')});
+  data.unshift({jenis: $('jenis').value, kat: $('kategori').value, jumlah, ket: $('ket').value.trim(), tgl: new Date().toLocaleDateString('id-ID')});
   $('jumlah').value = $('ket').value = '';
   simpan();
 };
