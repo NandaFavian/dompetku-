@@ -3,126 +3,333 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#f6f7fd">
 <title>Dompetku</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <style>
+:root{--u:#5654e8;--t:#14183a;--a:#7b809a;--g:#eceefa;--hijau:#16a36a;--merah:#e5484d}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:#f1f5f9;color:#0f172a}
-main{max-width:480px;margin:auto;padding:16px}
-.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px}
-.saldo{background:#0f766e;color:#fff}
-.saldo b{display:block;font-size:30px;margin:4px 0}
-input,select,button{width:100%;font-size:16px;padding:12px;margin-top:8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a}
-button{background:#0f766e;color:#fff;border:0}
-ul{list-style:none;padding:0;margin:0}
-li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #e2e8f0}
-li small{display:block;color:#64748b}
-.masuk{color:#15803d}.keluar{color:#b91c1c}
-li button{width:auto;margin:0 0 0 8px;padding:6px 10px;background:#fee2e2;color:#b91c1c}
-.alt{background:#475569}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,sans-serif;background:#f6f7fd;color:var(--t)}
+main{max-width:480px;margin:auto;padding:20px 16px 100px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:20px 0 10px}
+header p{margin:0 0 2px;color:var(--a);font-size:13px}
+.card{background:#fff;border:1px solid var(--g);border-radius:18px;padding:16px;margin-bottom:10px;box-shadow:0 4px 14px #5654e80d}
+.utama{background:linear-gradient(135deg,#1c2150,#4a48d4);color:#fff;border:0}
+.utama b{display:block;font-size:30px;margin:4px 0}.utama small{color:#dcdcff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .card{margin:0}.grid b{display:block;margin-top:4px}
+small{color:var(--a)}
+button{font:inherit;border:0;border-radius:14px;padding:12px 16px;background:var(--u);color:#fff}
+button.muda{background:#eeeefd;color:var(--u)}
+button.kecil{padding:6px 12px;font-size:13px}
+.lebar{width:100%;margin-top:10px}
+input,select{font:inherit;width:100%;padding:12px;margin-top:8px;border:1px solid #dfe2f3;border-radius:12px;background:#fff;color:var(--t)}
+.baris{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.item small{display:block}
+.masuk{color:var(--hijau);font-weight:600}.keluar{color:var(--merah);font-weight:600}
+.bar{height:7px;background:var(--g);border-radius:9px;margin:10px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--u)}
+.donat{width:120px;height:120px;border-radius:50%;flex:none;display:grid;place-items:center}
+.donat span{width:82px;height:82px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.legenda{flex:1;font-size:13px}.legenda div{margin:5px 0}
+.titik{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.grafik{display:flex;align-items:flex-end;gap:8px;height:130px}
+.grafik div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--a)}
+.grafik i{width:100%;background:var(--u);border-radius:6px 6px 0 0;margin-bottom:4px}
+.ingat{background:#fff4e0;border-color:#ffe0a8}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--g);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:90px;background:none;color:var(--a);padding:4px;font-size:11px}
+nav button span{display:block;font-size:20px;line-height:26px}
+nav button.aktif{color:var(--u);font-weight:700}
+nav .plus span{background:var(--u);color:#fff;width:50px;height:50px;line-height:48px;border-radius:50%;margin:-22px auto 0;font-size:28px;box-shadow:0 6px 16px #5654e866}
+dialog{border:0;border-radius:22px;width:min(440px,92vw);padding:20px;color:var(--t)}
+dialog::backdrop{background:#14183a80}
 </style>
 </head>
 <body>
 <main>
-  <div class="card saldo">Saldo<b id="saldo"></b><span id="ringkas"></span></div>
-  <form class="card" id="form">
+<section id="beranda">
+  <header><div><p id="sapa"></p><h1>Dompetku</h1></div><button class="muda" id="keAtur" aria-label="Pengaturan">⚙️</button></header>
+  <div class="card ingat" id="ingat" hidden><b>Belum ada rekap hari ini</b><br><small>Catat pemasukan atau pengeluaran Anda.</small><button class="lebar" id="catat">Catat sekarang</button><button class="lebar muda" id="nihil">Hari ini tidak ada transaksi</button></div>
+  <div class="card utama"><small>Saldo tersedia</small><b id="saldo"></b><small id="ditabung"></small></div>
+  <div class="grid">
+    <div class="card"><small>Masuk bulan ini</small><b class="masuk" id="blnMasuk"></b></div>
+    <div class="card"><small>Keluar bulan ini</small><b class="keluar" id="blnKeluar"></b></div>
+  </div>
+  <h2>Riwayat</h2><div id="daftar"></div>
+</section>
+
+<section id="analitik" hidden>
+  <header><h1>Analitik</h1></header>
+  <div class="card"><b>Pengeluaran bulan ini</b><div class="baris" style="margin-top:12px"><div class="donat" id="donat"><span id="total"></span></div><div class="legenda" id="legenda"></div></div></div>
+  <div class="card"><b>Pengeluaran 7 hari terakhir</b><div class="grafik" id="grafik" style="margin-top:12px"></div></div>
+</section>
+
+<section id="tabungan" hidden>
+  <header><h1>Tabungan</h1></header>
+  <div id="listTabung"></div>
+  <form class="card" id="fTabung"><b>Target baru</b><input id="tNama" placeholder="Nama, misal: HP baru" required><input id="tTarget" inputmode="numeric" placeholder="Target (Rp)" required><button class="lebar">Tambah target</button></form>
+</section>
+
+<section id="anggaran" hidden>
+  <header><h1>Anggaran</h1></header>
+  <div id="listAnggar"></div>
+  <form class="card" id="fAnggar"><b>Atur batas bulanan</b><select id="aKat"></select><input id="aBatas" inputmode="numeric" placeholder="Batas (Rp), 0 untuk menghapus" required><button class="lebar">Simpan anggaran</button></form>
+</section>
+
+<section id="atur" hidden>
+  <header><h1>Pengaturan</h1></header>
+  <div class="card"><b>Pengingat harian</b><br><small>Jadwal berulang di Google Calendar, tetap berbunyi walau Dompetku ditutup.</small><input type="time" id="jam"><button class="lebar" id="kalender">Pasang di Google Calendar</button></div>
+  <div class="card"><b>Cadangan data</b><button class="lebar muda" id="ekspor">Unduh cadangan</button><label><small>Pulihkan dari cadangan</small><input type="file" id="impor" accept=".json,application/json"></label></div>
+</section>
+</main>
+
+<nav>
+  <button data-ke="beranda"><span>🏠</span>Beranda</button>
+  <button data-ke="analitik"><span>📊</span>Analitik</button>
+  <button class="plus" id="plus" aria-label="Tambah transaksi"><span>+</span></button>
+  <button data-ke="tabungan"><span>🐷</span>Tabungan</button>
+  <button data-ke="anggaran"><span>🎯</span>Anggaran</button>
+</nav>
+
+<dialog id="dlg">
+  <form id="form">
+    <b>Transaksi baru</b>
     <select id="jenis"><option value="keluar">Pengeluaran</option><option value="masuk">Pemasukan</option></select>
     <select id="kategori"></select>
     <input id="jumlah" inputmode="numeric" placeholder="Jumlah (Rp)" required>
     <input id="ket" placeholder="Keterangan, misal: makan siang" required>
-    <button>Simpan</button>
+    <input id="tanggal" type="date" required>
+    <button class="lebar">Simpan</button>
+    <button type="button" class="lebar muda" id="batal">Batal</button>
   </form>
-  <div class="card"><b>Riwayat</b><ul id="daftar"></ul></div>
-  <div class="card">
-    <button class="alt" id="ekspor">Unduh cadangan</button>
-    <label>Pulihkan dari cadangan<input type="file" id="impor" accept=".json,application/json"></label>
-  </div>
-</main>
-<script>
-const KUNCI = 'dompetku';
-const $ = id => document.getElementById(id);
-const rp = n => new Intl.NumberFormat('id-ID', {style:'currency', currency:'IDR', maximumFractionDigits:0}).format(n);
-const valid = d => Array.isArray(d) && d.every(t => t && (t.jenis === 'masuk' || t.jenis === 'keluar') && Number.isFinite(t.jumlah) && typeof t.ket === 'string');
+</dialog>
 
+<script>
+const KUNCI = 'dompetku', KUNCI2 = 'dompetku_extra';
 const KATEGORI = {
   keluar: ['Makan', 'Transport', 'Tagihan', 'Belanja', 'Lainnya'],
   masuk: ['Gaji', 'Usaha', 'Hadiah', 'Lainnya']
 };
-function isiKategori() {
-  $('kategori').replaceChildren(...KATEGORI[$('jenis').value].map(k => new Option(k)));
-}
-$('jenis').onchange = isiKategori;
-isiKategori();
+const WARNA = ['#5654e8', '#f2709c', '#f5a524', '#2bb98a', '#4aa8f0'];
+const $ = id => document.getElementById(id);
+const rp = n => new Intl.NumberFormat('id-ID', {style:'currency', currency:'IDR', maximumFractionDigits:0}).format(n);
+const angka = s => Number(String(s).replace(/\D/g, ''));
+const dua = n => String(n).padStart(2, '0');
+const isoDari = d => d.getFullYear() + '-' + dua(d.getMonth() + 1) + '-' + dua(d.getDate());
+const hariIni = () => isoDari(new Date());
+// data versi lama hanya punya tgl "h/b/tttt"
+const isoTrx = t => {
+  if (t.iso) return t.iso;
+  const m = String(t.tgl || '').match(/^(\d+)\/(\d+)\/(\d{4})$/);
+  return m ? m[3] + '-' + dua(m[2]) + '-' + dua(m[1]) : '';
+};
+const kat = t => t.kat || 'Lainnya';
+const validTrx = d => Array.isArray(d) && d.every(t => t && (t.jenis === 'masuk' || t.jenis === 'keluar') && Number.isFinite(t.jumlah) && typeof t.ket === 'string');
+const validExtra = x => x && Array.isArray(x.goals) && x.goals.every(g => g && typeof g.nama === 'string' && Number.isFinite(g.target) && Number.isFinite(g.isi)) && x.budgets && Object.values(x.budgets).every(Number.isFinite);
 
-let data = [];
-try {
-  const s = JSON.parse(localStorage.getItem(KUNCI) || '[]');
-  if (valid(s)) data = s;
-} catch (e) {}
+function baca(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+let data = baca(KUNCI); if (!validTrx(data)) data = [];
+let extra = baca(KUNCI2); if (!validExtra(extra)) extra = {goals: [], budgets: {}, jam: '20:00', nihil: ''};
 
 function simpan() {
-  try { localStorage.setItem(KUNCI, JSON.stringify(data)); }
-  catch (e) { alert('Data gagal disimpan di HP ini.'); }
+  try {
+    localStorage.setItem(KUNCI, JSON.stringify(data));
+    localStorage.setItem(KUNCI2, JSON.stringify(extra));
+  } catch (e) { alert('Data gagal disimpan di HP ini.'); }
   tampil();
 }
 
-function tampil() {
-  let masuk = 0, keluar = 0;
-  $('daftar').textContent = '';
-  data.forEach((t, i) => {
-    if (t.jenis === 'masuk') masuk += t.jumlah; else keluar += t.jumlah;
-    const li = document.createElement('li');
-    const kiri = document.createElement('div');
-    const tgl = document.createElement('small');
-    const kanan = document.createElement('div');
-    const nilai = document.createElement('span');
-    const hapus = document.createElement('button');
-    kiri.textContent = t.ket;
-    tgl.textContent = (t.kat || 'Lainnya') + (t.tgl ? ' · ' + t.tgl : '');
-    kiri.append(tgl);
-    nilai.className = t.jenis;
-    nilai.textContent = (t.jenis === 'masuk' ? '+' : '-') + rp(t.jumlah);
-    hapus.textContent = '✕';
-    hapus.onclick = () => {
-      if (confirm('Hapus "' + t.ket + '"?')) { data.splice(i, 1); simpan(); }
-    };
-    kanan.append(nilai, hapus);
-    li.append(kiri, kanan);
-    $('daftar').append(li);
-  });
-  $('saldo').textContent = rp(masuk - keluar);
-  $('ringkas').textContent = 'Masuk ' + rp(masuk) + ' · Keluar ' + rp(keluar);
+function el(tag, teks, kelas) {
+  const e = document.createElement(tag);
+  if (teks !== undefined) e.textContent = teks;
+  if (kelas) e.className = kelas;
+  return e;
 }
+function bar(persen, warna) {
+  const b = el('div', undefined, 'bar'), i = el('i');
+  i.style.width = Math.min(persen, 100) + '%';
+  if (warna) i.style.background = warna;
+  b.append(i);
+  return b;
+}
+function jumlahkan(list) { return list.reduce((a, t) => a + t.jumlah, 0); }
+const saldo = () => jumlahkan(data.filter(t => t.jenis === 'masuk')) - jumlahkan(data.filter(t => t.jenis === 'keluar')) - extra.goals.reduce((a, g) => a + g.isi, 0);
+
+function tampil() {
+  const bulan = data.filter(t => isoTrx(t).startsWith(hariIni().slice(0, 7)));
+  const keluarBulan = bulan.filter(t => t.jenis === 'keluar');
+  const perKat = k => jumlahkan(keluarBulan.filter(t => kat(t) === k));
+  const total = jumlahkan(keluarBulan);
+  const jamNow = new Date().getHours();
+  $('sapa').textContent = 'Selamat ' + (jamNow < 11 ? 'pagi' : jamNow < 15 ? 'siang' : jamNow < 18 ? 'sore' : 'malam') + ' 👋';
+  $('ingat').hidden = data.some(t => isoTrx(t) === hariIni()) || extra.nihil === hariIni();
+  $('saldo').textContent = rp(saldo());
+  $('ditabung').textContent = 'Di tabungan: ' + rp(extra.goals.reduce((a, g) => a + g.isi, 0));
+  $('blnMasuk').textContent = rp(jumlahkan(bulan.filter(t => t.jenis === 'masuk')));
+  $('blnKeluar').textContent = rp(total);
+  $('jam').value = extra.jam;
+
+  $('daftar').textContent = '';
+  if (!data.length) $('daftar').append(el('small', 'Belum ada transaksi. Ketuk + untuk mulai.'));
+  [...data].sort((a, b) => isoTrx(b).localeCompare(isoTrx(a))).forEach(t => {
+    const c = el('div', undefined, 'card baris item');
+    const kiri = el('div', t.ket);
+    kiri.append(el('small', kat(t) + ' · ' + (t.tgl || '')));
+    const kanan = el('div');
+    const hapus = el('button', '✕', 'muda kecil');
+    hapus.style.marginLeft = '8px';
+    hapus.onclick = () => { if (confirm('Hapus "' + t.ket + '"?')) { data.splice(data.indexOf(t), 1); simpan(); } };
+    kanan.append(el('span', (t.jenis === 'masuk' ? '+' : '-') + rp(t.jumlah), t.jenis), hapus);
+    c.append(kiri, kanan);
+    $('daftar').append(c);
+  });
+
+  // donat dan legenda
+  let awal = 0;
+  const bagian = [];
+  $('legenda').textContent = '';
+  KATEGORI.keluar.forEach((k, i) => {
+    const n = perKat(k);
+    if (!n) return;
+    const akhir = awal + n / total * 100;
+    bagian.push(WARNA[i] + ' ' + awal + '% ' + akhir + '%');
+    awal = akhir;
+    const baris = el('div'), titik = el('span', undefined, 'titik');
+    titik.style.background = WARNA[i];
+    baris.append(titik, k + ' ' + Math.round(n / total * 100) + '%');
+    $('legenda').append(baris);
+  });
+  if (!total) $('legenda').append(el('small', 'Belum ada pengeluaran.'));
+  $('donat').style.background = bagian.length ? 'conic-gradient(' + bagian.join(',') + ')' : 'var(--g)';
+  $('total').textContent = new Intl.NumberFormat('id-ID', {notation:'compact'}).format(total);
+
+  const hari = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
+  const nilai = hari.map(d => jumlahkan(data.filter(t => t.jenis === 'keluar' && isoTrx(t) === isoDari(d))));
+  const puncak = Math.max(...nilai, 1);
+  $('grafik').textContent = '';
+  hari.forEach((d, i) => {
+    const kolom = el('div'), batang = el('i');
+    batang.style.height = nilai[i] / puncak * 85 + '%';
+    kolom.title = rp(nilai[i]);
+    kolom.append(batang, d.toLocaleDateString('id-ID', {weekday:'short'}));
+    $('grafik').append(kolom);
+  });
+
+  $('listTabung').textContent = '';
+  extra.goals.forEach((g, i) => {
+    const c = el('div', undefined, 'card');
+    const atas = el('div', undefined, 'baris');
+    const persen = g.target ? Math.floor(g.isi / g.target * 100) : 0;
+    atas.append(el('b', g.nama), el('small', persen + '%' + (persen >= 100 ? ' 🎉' : '')));
+    const tombol = el('div', undefined, 'baris');
+    const isi = el('button', 'Isi', 'kecil'), ambil = el('button', 'Ambil', 'muda kecil'), hapus = el('button', 'Hapus', 'muda kecil');
+    isi.onclick = () => {
+      const n = angka(prompt('Isi tabungan berapa? (Rp)') || '');
+      if (!n) return;
+      if (n > saldo()) return alert('Saldo tersedia tidak cukup.');
+      g.isi += n; simpan();
+    };
+    ambil.onclick = () => {
+      const n = angka(prompt('Ambil berapa? (Rp)') || '');
+      if (!n) return;
+      if (n > g.isi) return alert('Isi tabungan tidak cukup.');
+      g.isi -= n; simpan();
+    };
+    hapus.onclick = () => { if (confirm('Hapus target "' + g.nama + '"? Uangnya kembali ke saldo.')) { extra.goals.splice(i, 1); simpan(); } };
+    tombol.append(isi, ambil, hapus);
+    c.append(atas, bar(persen), el('small', rp(g.isi) + ' dari ' + rp(g.target)), tombol);
+    $('listTabung').append(c);
+  });
+
+  $('listAnggar').textContent = '';
+  KATEGORI.keluar.forEach(k => {
+    const batas = extra.budgets[k];
+    if (!batas) return;
+    const pakai = perKat(k), sisa = batas - pakai, persen = pakai / batas * 100;
+    const c = el('div', undefined, 'card');
+    const atas = el('div', undefined, 'baris');
+    atas.append(el('b', k), el('small', rp(pakai) + ' / ' + rp(batas)));
+    c.append(atas, bar(persen, persen >= 100 ? 'var(--merah)' : persen >= 80 ? '#f5a524' : ''), el('small', sisa >= 0 ? 'Sisa ' + rp(sisa) : 'Lewat ' + rp(-sisa), sisa < 0 ? 'keluar' : ''));
+    $('listAnggar').append(c);
+  });
+}
+
+function buka(id) {
+  document.querySelectorAll('section').forEach(s => s.hidden = s.id !== id);
+  document.querySelectorAll('nav [data-ke]').forEach(b => b.classList.toggle('aktif', b.dataset.ke === id));
+  scrollTo(0, 0);
+}
+document.querySelectorAll('nav [data-ke]').forEach(b => b.onclick = () => buka(b.dataset.ke));
+$('keAtur').onclick = () => buka('atur');
+
+function isiKategori() { $('kategori').replaceChildren(...KATEGORI[$('jenis').value].map(k => new Option(k))); }
+$('jenis').onchange = isiKategori;
+$('aKat').replaceChildren(...KATEGORI.keluar.map(k => new Option(k)));
+$('plus').onclick = $('catat').onclick = () => {
+  $('form').reset(); isiKategori(); $('tanggal').value = hariIni(); $('dlg').showModal();
+};
+$('batal').onclick = () => $('dlg').close();
+$('nihil').onclick = () => { extra.nihil = hariIni(); simpan(); };
 
 $('form').onsubmit = e => {
   e.preventDefault();
-  const jumlah = Number($('jumlah').value.replace(/\D/g, ''));
+  const jumlah = angka($('jumlah').value);
   if (!jumlah) return alert('Isi jumlah dengan angka.');
-  data.unshift({jenis: $('jenis').value, kat: $('kategori').value, jumlah, ket: $('ket').value.trim(), tgl: new Date().toLocaleDateString('id-ID')});
-  $('jumlah').value = $('ket').value = '';
+  const iso = $('tanggal').value, [th, bl, hr] = iso.split('-').map(Number);
+  data.unshift({jenis: $('jenis').value, kat: $('kategori').value, jumlah, ket: $('ket').value.trim(), iso, tgl: hr + '/' + bl + '/' + th});
+  $('dlg').close();
   simpan();
+};
+$('fTabung').onsubmit = e => {
+  e.preventDefault();
+  const target = angka($('tTarget').value), nama = $('tNama').value.trim();
+  if (!target || !nama) return alert('Isi nama dan target.');
+  extra.goals.push({nama, target, isi: 0});
+  e.target.reset(); simpan();
+};
+$('fAnggar').onsubmit = e => {
+  e.preventDefault();
+  const n = angka($('aBatas').value);
+  if (n) extra.budgets[$('aKat').value] = n; else delete extra.budgets[$('aKat').value];
+  $('aBatas').value = ''; simpan();
+};
+
+$('jam').onchange = () => { if ($('jam').value) { extra.jam = $('jam').value; simpan(); } };
+$('kalender').onclick = () => {
+  const jam = extra.jam.replace(':', ''), tgl = hariIni().replace(/-/g, '');
+  const q = new URLSearchParams({
+    action: 'TEMPLATE', text: 'Isi rekap keuangan di Dompetku',
+    dates: tgl + 'T' + jam + '00/' + tgl + 'T' + jam + '00',
+    recur: 'RRULE:FREQ=DAILY', details: location.href
+  });
+  open('https://calendar.google.com/calendar/render?' + q, '_blank');
 };
 
 $('ekspor').onclick = () => {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type:'application/json'}));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({data, extra})], {type:'application/json'}));
   a.download = 'cadangan-dompetku.json';
   a.click();
 };
-
 $('impor').onchange = async e => {
   const file = e.target.files[0];
   if (!file) return;
   try {
     const d = JSON.parse(await file.text());
-    if (!valid(d)) throw new Error();
-    if (confirm('Ganti semua data dengan isi cadangan?')) { data = d; simpan(); }
+    const lama = Array.isArray(d);
+    const trx = lama ? d : d.data;
+    if (!validTrx(trx) || (!lama && !validExtra(d.extra))) throw new Error();
+    if (confirm('Ganti data dengan isi cadangan?')) { data = trx; if (!lama) extra = d.extra; simpan(); }
   } catch (err) { alert('File cadangan tidak valid.'); }
   e.target.value = '';
 };
 
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tampil(); });
+buka('beranda');
 tampil();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
